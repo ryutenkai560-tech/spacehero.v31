@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADMIN DASHBOARD - SPACE HERO</title>
+    <style>
+        body { background: #111; color: #fff; font-family: 'Segoe UI', sans-serif; padding: 20px; }
+        .login-box { text-align: center; margin-top: 150px; }
+        input { padding: 12px; border-radius: 5px; border: 1px solid #ff4500; background: #222; color: white; width: 250px; }
+        button { padding: 12px 25px; background: #ff4500; border: none; color: white; cursor: pointer; border-radius: 5px; font-weight: bold; }
+        
+        #adminPanel { display: none; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #1a1a1a; }
+        th, td { border: 1px solid #333; padding: 12px; text-align: left; }
+        th { background: #ff4500; color: white; }
+        .status-bet { color: #00bfff; }
+        .status-win { color: #00ff00; }
+        .status-withdraw { color: #ff0000; }
+    </style>
+</head>
+<body>
+
+<div id="loginSection" class="login-box">
+    <h2>🔒 LOGIN ADMIN</h2>
+    <input type="password" id="pass" placeholder="Masukkan Sandi...">
+    <br><br>
+    <button onclick="checkLogin()">MASUK</button>
+</div>
+
+<div id="adminPanel">
+    <h1>DASHBOARD MONITORING</h1>
+    <button onclick="location.reload()">REFRESH HALAMAN</button>
+    <table>
+        <thead>
+            <tr>
+                <th>Waktu</th>
+                <th>Tipe Aktivitas</th>
+                <th>Jumlah</th>
+            </tr>
+        </thead>
+        <tbody id="logBody"></tbody>
+    </table>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCD-4YU90dRRn174CPvtc7B3cBN-VB9RbU",
+        authDomain: "spacehero-e665b.firebaseapp.com",
+        databaseURL: "https://spacehero-e665b-default-rtdb.firebaseio.com",
+        projectId: "spacehero-e665b",
+        storageBucket: "spacehero-e665b.appspot.com",
+        messagingSenderId: "693064626384",
+        appId: "1:693064626384:web:dc8fa6124f1d61ff7e6ed5"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    function checkLogin() {
+        if(document.getElementById('pass').value === "Asep123#") {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'block';
+            initMonitor();
+        } else {
+            alert("Sandi Salah!");
+        }
+    }
+
+    function initMonitor() {
+        // Mendengarkan data baru dari database
+        db.ref('log_aktivitas').on('child_added', (snap) => {
+            const data = snap.val();
+            const row = document.createElement('tr');
+            let colorClass = data.tipe === 'WIN' ? 'status-win' : (data.tipe === 'WITHDRAW' ? 'status-withdraw' : 'status-bet');
+            
+            row.innerHTML = `
+                <td>${data.waktu}</td>
+                <td class="${colorClass}"><b>${data.tipe}</b></td>
+                <td>${data.jumlah.toLocaleString()}</td>
+            `;
+            document.getElementById('logBody').prepend(row);
+        });
+    }
+</script>
+</body>
+</html>
